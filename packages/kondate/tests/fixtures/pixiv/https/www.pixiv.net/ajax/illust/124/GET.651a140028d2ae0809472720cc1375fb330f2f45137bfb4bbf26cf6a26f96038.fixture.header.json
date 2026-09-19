@@ -1,0 +1,32 @@
+{
+  "headers": {
+    "alt-svc": "h3=\":443\"; ma=86400",
+    "cache-control": "no-store, no-cache, must-revalidate",
+    "cf-cache-status": "DYNAMIC",
+    "cf-ray": "a3d59806ad9f9631-KIX",
+    "content-encoding": "br",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Sat, 19 Sep 2026 03:44:47 GMT",
+    "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+    "pragma": "no-cache",
+    "server": "cloudflare",
+    "set-cookie": "_cfuvid=hqC00aTjCdaaz0gDt6XSwO9wxV8A.EP.py7rj_j9ons-1789789487.1502457-1.0.1.1-y6buxmHJqi4O8iDK4.h1Y8aL28FPUs1OObxaX6Iyq.Q; HttpOnly; SameSite=None; Secure; Path=/; Domain=pixiv.net",
+    "strict-transport-security": "max-age=31536000",
+    "vary": "x-user-id",
+    "x-content-type-options": "nosniff",
+    "x-envoy-upstream-service-time": "44",
+    "x-frame-options": "SAMEORIGIN"
+  },
+  "setCookie": [
+    "PHPSESSID=c9c5d59631c2ea076b122bd543bffab9; expires=Sat, 19 Sep 2026 04:44:47 GMT; Max-Age=3600; path=/; domain=.pixiv.net; secure; HttpOnly",
+    "cc1=2026-09-19%2012%3A44%3A47; expires=Sun, 20 Sep 2026 03:44:47 GMT; Max-Age=86400; path=/; domain=.pixiv.net; secure; HttpOnly",
+    "PHPSESSID=c9c5d59631c2ea076b122bd543bffab9; expires=Sat, 19 Sep 2026 04:44:47 GMT; Max-Age=3600; path=/; domain=.pixiv.net; secure; HttpOnly",
+    "yuid_b=NjkDiQU; expires=Mon, 18 Sep 2028 03:44:47 GMT; Max-Age=63072000; path=/; secure",
+    "__cf_bm=MLofksyhZIietTs402M7TfdqyqNv08LmB1cpUZUyFH8-1789789487.1502457-1.0.1.1-kImw_rqW2GlVhSEP5PvMH4MBpLXT1X6OI1GrURubMjn_JXQq2bMm2qTPRQ5gpQ9.XI3GYHthgUlR0uBFermEp2GdKyE7Ti3iUqeF5ST9KwItTmlQWJa9ls4fLgAYdqbvoAUd9M2bHiLPwC8twhToJA; HttpOnly; SameSite=None; Secure; Path=/; Domain=pixiv.net; Expires=Sat, 19 Sep 2026 04:14:47 GMT",
+    "_cfuvid=hqC00aTjCdaaz0gDt6XSwO9wxV8A.EP.py7rj_j9ons-1789789487.1502457-1.0.1.1-y6buxmHJqi4O8iDK4.h1Y8aL28FPUs1OObxaX6Iyq.Q; HttpOnly; SameSite=None; Secure; Path=/; Domain=pixiv.net"
+  ],
+  "redirected": false,
+  "status": 200,
+  "statusText": "",
+  "url": "https://www.pixiv.net/ajax/illust/124"
+}

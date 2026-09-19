@@ -1304,6 +1304,166 @@ exports[`resolve snapshot manga-book (46271807) 1`] = `
 }
 `;
 
+exports[`resolve snapshot sensitive-user (124) 1`] = `
+{
+  "creator": [
+    {
+      "image": {
+        "contentUrl": "https://i.pixiv.cat/user-profile/img/2007/09/10/10/11/08/5_c298da83341dd2b90c3df1b6b0b75405_50.gif",
+        "encodingFormat": "image/gif",
+      },
+      "name": {
+        "textValue": "ちひろ",
+      },
+      "type": "Person",
+      "url": "https://www.pixiv.net/users/14",
+    },
+  ],
+  "dateModified": "2007-09-12T15:07:00+00:00",
+  "datePublished": "2007-09-12T15:07:00+00:00",
+  "description": "かわいいうんこ君です♪<br /><br />Tシャツ作りました。<br /><a href="/jump.php?https%3A%2F%2Fsuzuri.jp%2Fchihiro69%2Fomoide%2F99913" target="_blank">https://suzuri.jp/chihiro69/omoide/99913</a><br /><br />--",
+  "identifier": "124",
+  "image": [
+    {
+      "contentUrl": "https://i.pixiv.cat/img-master/img/2007/09/13/00/07/21/124_p0_master1200.jpg",
+      "encodingFormat": "image/jpeg",
+      "ratio": {
+        "height": 391,
+        "width": 395,
+      },
+    },
+  ],
+  "isBasedOn": undefined,
+  "isPartOf": undefined,
+  "keywords": [
+    {
+      "name": {
+        "textValue": "うんこ",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": true,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "イラスト",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": true,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "訓練されたコメント欄",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": false,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "聖地",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": false,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "大いなる排泄物",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": false,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "一般ユーザー最古イラスト",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": false,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "最古シリーズ",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": false,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "原点にして汚点",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": false,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "オリジナル1000users入り",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": false,
+        },
+      },
+    },
+    {
+      "name": {
+        "textValue": "始祖",
+      },
+      "resolver": {
+        "pixiv": {
+          "locked": false,
+        },
+      },
+    },
+  ],
+  "labels": [
+    {
+      "val": "sexual",
+    },
+  ],
+  "name": {
+    "textValue": "うんこっち",
+  },
+  "resolver": {
+    "pixivArtwork": {
+      "aiType": 0,
+      "illustType": 0,
+      "originalImage": undefined,
+      "originalProfileImage": "https://i.pixiv.cat/user-profile/img/2007/09/10/10/11/08/5_c298da83341dd2b90c3df1b6b0b75405.gif",
+      "page": undefined,
+      "pageCount": 1,
+      "sl": 6,
+      "userAccount": "chihiro",
+      "userId": "14",
+      "xRestrict": 0,
+    },
+  },
+  "type": "VisualArtwork",
+  "url": "https://www.pixiv.net/artworks/124",
+}
+`;
+
 exports[`resolve snapshot series (60103962) 1`] = `
 {
   "creator": [

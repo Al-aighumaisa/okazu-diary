@@ -17,6 +17,7 @@ describe(resolvers.pixiv.resolve, () => {
     { title: 'manga', id: '46267137' },
     { title: 'manga-book', id: '46271807' },
     { title: 'series', id: '60103962' },
+    { title: 'sensitive-user', id: '124' },
     { title: 'image-response', id: '60114898' },
     { title: 'html-description', id: '5385135' },
     { title: 'illust-genai', id: '98686026' },
@@ -27,8 +28,9 @@ describe(resolvers.pixiv.resolve, () => {
         .then(({ value }) => value),
     ).resolves.toMatchSnapshot();
 
-    expect(fetchSpy.mock.calls).toStrictEqual([
-      [`https://www.pixiv.net/ajax/illust/${id}`, expect.anything()],
+    expect(fetchSpy.mock.calls).toContainEqual([
+      `https://www.pixiv.net/ajax/illust/${id}`,
+      expect.anything(),
     ]);
   });
 

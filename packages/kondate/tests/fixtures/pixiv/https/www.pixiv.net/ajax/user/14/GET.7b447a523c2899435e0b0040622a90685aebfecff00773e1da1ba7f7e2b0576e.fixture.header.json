@@ -1,0 +1,31 @@
+{
+  "headers": {
+    "alt-svc": "h3=\":443\"; ma=86400",
+    "cache-control": "no-store, no-cache, must-revalidate",
+    "cf-cache-status": "DYNAMIC",
+    "cf-ray": "a3d59862ae959647-KIX",
+    "content-encoding": "br",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Sat, 19 Sep 2026 03:45:01 GMT",
+    "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+    "pragma": "no-cache",
+    "server": "cloudflare",
+    "set-cookie": "_cfuvid=RXCYC4pF.Vj.lHEJLtfURr2KzYy1iydwK8jQwtPPut4-1789789501.8692796-1.0.1.1-t_Y2oCJF21nppGxWud4AE4XzR0DEBQ40SbUzCSY6_EU; HttpOnly; SameSite=None; Secure; Path=/; Domain=pixiv.net",
+    "strict-transport-security": "max-age=31536000",
+    "vary": "x-user-id",
+    "x-content-type-options": "nosniff",
+    "x-envoy-upstream-service-time": "12",
+    "x-frame-options": "SAMEORIGIN"
+  },
+  "setCookie": [
+    "PHPSESSID=24462647aa39b94070569342f5c16c95; expires=Sat, 19 Sep 2026 04:45:01 GMT; Max-Age=3600; path=/; domain=.pixiv.net; secure; HttpOnly",
+    "cc1=2026-09-19%2012%3A45%3A01; expires=Sun, 20 Sep 2026 03:45:01 GMT; Max-Age=86400; path=/; domain=.pixiv.net; secure; HttpOnly",
+    "PHPSESSID=24462647aa39b94070569342f5c16c95; expires=Sat, 19 Sep 2026 04:45:01 GMT; Max-Age=3600; path=/; domain=.pixiv.net; secure; HttpOnly",
+    "__cf_bm=TJdhah3ATF5s.AKKmXcr1AV.qNsjaKHTXcGjoC2WMZI-1789789501.8692796-1.0.1.1-Mtl5AQJel.AjllqS7oekPJWUriDSNb2Mp5Pi55xX7yUf7s9rBXRwgeX8d40fFyJDZ4bQJoXKKvmN7WZJrKuXu.v3gPuqu3HJIrhNbcTua5HgR1axNtMPoMDV9VVIpP05xJHk6H1yYG4np1_.sm5PiA; HttpOnly; SameSite=None; Secure; Path=/; Domain=pixiv.net; Expires=Sat, 19 Sep 2026 04:15:01 GMT",
+    "_cfuvid=RXCYC4pF.Vj.lHEJLtfURr2KzYy1iydwK8jQwtPPut4-1789789501.8692796-1.0.1.1-t_Y2oCJF21nppGxWud4AE4XzR0DEBQ40SbUzCSY6_EU; HttpOnly; SameSite=None; Secure; Path=/; Domain=pixiv.net"
+  ],
+  "redirected": false,
+  "status": 200,
+  "statusText": "",
+  "url": "https://www.pixiv.net/ajax/user/14"
+}

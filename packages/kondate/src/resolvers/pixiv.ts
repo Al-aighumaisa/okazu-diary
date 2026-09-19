@@ -206,6 +206,16 @@ const illustSchema = z.discriminatedUnion('error', [
   }),
 ]);
 
+const userSchema = z.discriminatedUnion('error', [
+  z.object({ error: z.literal(true) }),
+  z.object({
+    error: z.literal(false),
+    body: z.object({
+      image: z.string(),
+    }),
+  }),
+]);
+
 const hosts = ['pixiv.net', 'www.pixiv.net'];
 
 export async function resolve(
@@ -257,6 +267,7 @@ async function resolveIllust(
   page: number | undefined,
   options: ResolveOptions | undefined,
 ): Promise<ResolveResult> {
+  const artworkUrl = `https://www.pixiv.net/artworks/${id}`;
   const ajaxUrl = `https://www.pixiv.net/ajax/illust/${id}`;
   const res = await util.fetch(options, ajaxUrl, {
     headers: {
@@ -370,6 +381,30 @@ async function resolveIllust(
     if (value?.profileImageUrl && value.userId === body.userId) {
       profileImage = value.profileImageUrl;
       break;
+    }
+  }
+  if (profileImage === undefined) {
+    // The user has no other (safe) artworks. Fall back on an extra API call for the user data.
+    try {
+      const userRes = await util.fetch(
+        options,
+        `https://www.pixiv.net/ajax/user/${body.userId}`,
+        {
+          headers: {
+            'accept-language': 'ja-JP, ja',
+            referer: artworkUrl,
+          },
+        },
+      );
+      const userAjax = userSchema.parse(await userRes.json());
+      if (!userAjax.error) {
+        const userBody = userAjax.body;
+        if (userBody.image) {
+          profileImage = userBody.image;
+        }
+      }
+    } catch (e) {
+      // noop
     }
   }
 
