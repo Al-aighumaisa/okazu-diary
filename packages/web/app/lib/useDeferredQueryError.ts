@@ -64,8 +64,8 @@ export function useDeferredQueryError<TData = unknown, TError = Error>(
     if (error) {
       ret.error = error;
     }
-    return brand(ret, useDeferredQueryErrorResultBrand);
+    return brand<typeof ret, typeof useDeferredQueryErrorResultBrand>(ret);
   } else {
-    return brand(query, useDeferredQueryErrorResultBrand);
+    return brand<typeof query, typeof useDeferredQueryErrorResultBrand>(query);
   }
 }
