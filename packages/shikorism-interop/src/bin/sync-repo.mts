@@ -206,7 +206,7 @@ if (writes.length) {
       },
     });
 
-    console.log(res);
+    console.dir(res);
   } catch (e) {
     console.error(e);
     throw e;
