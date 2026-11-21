@@ -1,10 +1,10 @@
 import js from '@eslint/js';
 import query from '@tanstack/eslint-plugin-query';
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
-import globals from 'globals'
+import globals from 'globals';
 import * as ts from 'typescript-eslint';
 
 /** @type {import('eslint').Linter.Config[]} */
@@ -55,7 +55,7 @@ const config = defineConfig([
         {
           argsIgnorePattern: '^_',
           varsIgnorePattern: '^_',
-        }
+        },
       ],
       '@typescript-eslint/prefer-nullish-coalescing': [
         'error',
@@ -102,9 +102,7 @@ const config = defineConfig([
       '@typescript-eslint/only-throw-error': [
         'error',
         {
-          allow: [
-            { from: 'lib', name: 'Response' },
-          ],
+          allow: [{ from: 'lib', name: 'Response' }],
         },
       ],
       'react-refresh/only-export-components': [

@@ -337,15 +337,13 @@ async function resolveIllust(
       },
       ...Array(body.pageCount - 1)
         .fill(null)
-        .map(
-          (_, i): ImageObject => ({
-            contentUrl:
-              thumbnail.slice(0, -'0_master1200.jpg'.length) +
-              `${i + 1}_master1200.jpg`,
-            encodingFormat: 'image/jpeg',
-            ratio: undefined,
-          }),
-        ),
+        .map((_, i): ImageObject => ({
+          contentUrl:
+            thumbnail.slice(0, -'0_master1200.jpg'.length) +
+            `${i + 1}_master1200.jpg`,
+          encodingFormat: 'image/jpeg',
+          ratio: undefined,
+        })),
     ];
   } else {
     image = [

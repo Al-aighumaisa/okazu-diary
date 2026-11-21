@@ -2,9 +2,7 @@ declare module 'jsonld' {
   function compact(
     input: jsonld.JsonLdDocument,
     ctx:
-      | jsonld.ContextDefinition
-      | string
-      | (jsonld.ContextDefinition | string)[],
+      jsonld.ContextDefinition | string | (jsonld.ContextDefinition | string)[],
     options: jsonld.Options.Compact,
   ): Promise<jsonld.NodeObject>;
 

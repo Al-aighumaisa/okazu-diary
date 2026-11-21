@@ -8,7 +8,14 @@
       "key": "literal:self",
       "record": {
         "type": "object",
-        "nullable": ["displayName", "description", "website", "avatar", "labels", "createdAt"],
+        "nullable": [
+          "displayName",
+          "description",
+          "website",
+          "avatar",
+          "labels",
+          "createdAt"
+        ],
         "properties": {
           "displayName": {
             "type": "string",

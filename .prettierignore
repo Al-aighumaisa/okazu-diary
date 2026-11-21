@@ -1,4 +1,9 @@
 /*
+!/lexicons/
+/lexicons/*
+!/*.json
+!/*.mjs
+!/lexicons/org/
 !/lexicons/org/okazu-diary/
 !/packages/
 **/*/.react-router/

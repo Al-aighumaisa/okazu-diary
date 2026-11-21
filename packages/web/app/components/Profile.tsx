@@ -11,8 +11,7 @@ import styles from './Profile.module.css';
 interface ProfileProps {
   did: string | undefined;
   profileQuery:
-    | UseDeferredQueryErrorResult<UseProfileQueryValue | null>
-    | undefined;
+    UseDeferredQueryErrorResult<UseProfileQueryValue | null> | undefined;
   handle: string | undefined;
   url?: string | undefined;
 }

@@ -57,13 +57,11 @@ const [
 );
 
 const writes: ((
-  | comAtproto.repo.applyWrites.Create
-  | comAtproto.repo.applyWrites.Update
+  comAtproto.repo.applyWrites.Create | comAtproto.repo.applyWrites.Update
 ) & {
   $type: string;
   collection:
-    | 'org.okazu-diary.material.external'
-    | 'org.okazu-diary.feed.entry';
+    'org.okazu-diary.material.external' | 'org.okazu-diary.feed.entry';
 })[] = [];
 
 const MAX_WRITES = 100;

@@ -42,8 +42,7 @@ export type ResolveFunction<
 
 export interface ResolveOptions {
   fetch?:
-    | ((url: string | URL, init?: RequestInit) => Promise<Response>)
-    | undefined;
+    ((url: string | URL, init?: RequestInit) => Promise<Response>) | undefined;
   preferDiscovered?: ('at-uri' | 'activity-streams')[] | undefined;
   headers?: HeadersInit | undefined;
   overrideHeaders?: HeadersInit | undefined;

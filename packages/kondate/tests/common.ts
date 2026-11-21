@@ -21,8 +21,10 @@ interface RequestMeta {
   body?: string | undefined;
 }
 
-interface ResponseMeta
-  extends Pick<Response, 'redirected' | 'status' | 'statusText' | 'url'> {
+interface ResponseMeta extends Pick<
+  Response,
+  'redirected' | 'status' | 'statusText' | 'url'
+> {
   headers: Record<string, string>;
   setCookie: string[];
 }
