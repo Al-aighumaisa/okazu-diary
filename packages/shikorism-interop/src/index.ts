@@ -92,7 +92,6 @@ export async function fromCSVRow(
   const record: orgOkazuDiary.feed.entry.Main = {
     $type: 'org.okazu-diary.feed.entry',
     datetime: isoDatetime,
-    tags: tags.map((value) => ({ value })),
     labels: {
       $type: 'com.atproto.label.defs#selfLabels',
       values: [{ val: is_too_sensitive ? 'porn' : 'sexual' }],
@@ -169,10 +168,6 @@ export async function fromCheckin(
     hadHiatus: checkin.discard_elapsed_time ?? false,
     visibility,
   };
-
-  if (checkin.tags) {
-    record.tags = checkin.tags.map((value) => ({ value }));
-  }
 
   if (checkin.link) {
     if (!isValidUri(checkin.link)) {
