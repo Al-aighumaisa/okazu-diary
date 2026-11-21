@@ -371,9 +371,8 @@ export async function hydrateMaterial(
 
     const image = meta.image?.[0];
     if (image && isValidUri(image.contentUrl)) {
-      material.record.thumb = {
-        url: image.contentUrl,
-      };
+      (material.record.thumb ??= {} as { url: typeof image.contentUrl }).url =
+        image.contentUrl;
     }
 
     const atUri = meta.resolver?.at?.uri;
@@ -389,22 +388,22 @@ export async function hydrateMaterial(
       (c): c is typeof c & { url: UriString } => isValidUri(c.url),
     )[0];
     if (creator) {
-      const author: orgOkazuDiary.material.external.Profile = {
-        uri: creator.url,
-      };
+      const author = (material.record.author ??= {} as {
+        uri: typeof creator.url;
+      });
+      author.uri = creator.url;
+
       const name = creator.name?.textValue;
       if (name !== undefined) {
         author.name = name;
       }
+
       const avatarUrl = creator.image?.contentUrl;
       if (isValidUri(avatarUrl)) {
-        author.avatar = {
-          image: {
-            url: avatarUrl,
-          },
-        };
+        ((author.avatar ??= {} as {
+          image: { url: typeof avatarUrl };
+        }).image ??= {} as { url: typeof avatarUrl }).url = avatarUrl;
       }
-      material.record.author = author;
     }
   }
 
