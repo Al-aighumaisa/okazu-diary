@@ -223,6 +223,6 @@ await Promise.all(
     f
       .truncate()
       .then(() => f.write([...set].join('\n'), 0))
-      .then(() => f.close()),
+      .finally(() => f.close()),
   ),
 );

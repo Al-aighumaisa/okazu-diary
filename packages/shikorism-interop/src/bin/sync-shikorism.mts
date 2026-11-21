@@ -109,6 +109,8 @@ outer: while (true) {
         throw e;
       }
       await f.writeFile(JSON.stringify(imported.record, null, 2));
+
+      await f.close();
     }
   }
 
