@@ -29,12 +29,10 @@ export async function resolve(
   const atUri = extractAtUri(url);
   if (atUri && options?.preferDiscovered?.includes('at-uri')) {
     return {
-      value: atUri
-        ? {
-            url: atUri,
-            resolver: { at: { uri: atUri } },
-          }
-        : undefined,
+      value: {
+        url: atUri,
+        resolver: { at: { uri: atUri } },
+      },
       response: undefined,
     };
   }
