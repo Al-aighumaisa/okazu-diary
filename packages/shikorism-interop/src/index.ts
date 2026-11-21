@@ -235,18 +235,33 @@ export async function toCheckin(
 
   let note = record.note;
   if (subjects) {
-    const [first, ...rest] = subjects.reduce((acc: string[], s) => {
-      const link = s.record.uri;
-      if (link) {
-        acc.push(link);
+    const {
+      links: [firstLink, ...restLinks],
+      tags,
+    } = subjects.reduce(
+      (acc: { links: string[]; tags: string[] }, s) => {
+        const link = s.record.uri;
+        if (link) {
+          acc.links.push(link);
+        }
+        const tags = s.record.tags;
+        if (tags?.length) {
+          acc.tags.push(...tags.map(({ value }) => value));
+        }
+        return acc;
+      },
+      { links: [], tags: [] },
+    );
+
+    if (firstLink) {
+      ret.link = firstLink;
+      if (restLinks.length) {
+        note = restLinks.join('\n') + (note ? '\n\n' + note : '');
       }
-      return acc;
-    }, []);
-    if (first) {
-      ret.link = first;
-      if (rest.length) {
-        note = rest.join('\n') + (note ? '\n\n' + note : '');
-      }
+    }
+
+    if (tags.length) {
+      (ret.tags ??= []).push(...tags);
     }
   }
 
