@@ -15,6 +15,25 @@ declare global {
   }
 }
 
+// Utilities mock `global.fetch` to fetch local fixtures instead of actually accessing the internet.
+//
+// The mocked fetch implementation use a pair of files: one to store the metadata of the `Response`
+// and the other to store its body.
+//
+// For a request URL like `https://example.com/path/to/resource` of a test suite named `suite`, the
+// pair of files will be stored in the directory
+// `<rootDir>/tests/fixtures/suite/https/example.com/path/to/resource/` or (`.../resource/:index/`
+// if the URL ends with `/`). The file name of the response body will look like
+// `GET.1234abcd....fixture` (or `POST....` for `POST` requests), where `1234abcd...` is a hash of
+// a subset of the metadata from the `Request` and its body (hereinafter request fingerprint), and
+// the file name of the response metadata will be the file name of the response body followed by
+// `.header.json`. The request fingerprint is there so that multiple requests to a same URL with
+// different cookies or request bodies are properly handled.
+//
+// If the `UPDATE_FIXTURE` environment variable is set to a whitespace-delimited set of URLs or a
+// single wildcard (`*`), the mocked fetch will make actual HTTP request for matched URLs and update
+// the fixtures accordingly.
+
 interface RequestMeta {
   headers: Record<string, string>;
   redirect?: 'manual' | undefined;
@@ -25,6 +44,7 @@ interface ResponseMeta extends Pick<
   Response,
   'redirected' | 'status' | 'statusText' | 'url'
 > {
+  // Override to make serializable.
   headers: Record<string, string>;
   setCookie: string[];
 }
@@ -33,6 +53,12 @@ const update_fixture = new Set(process.env.UPDATE_FIXTURE?.split(' '));
 
 const actualFetch = fetch;
 
+/**
+ * Mocks `global.fetch` to fetch local fixtures and sets up an `afterAll` hook to warn of unused
+ * fixtures.
+ * @param suite Name of the test suite, used to namespace the fixtures.
+ * @return The spy instance for the mocked `fetch`.
+ */
 export function mockFetch(suite: string): jest.SpyInstance {
   const usedFixtures = new Set<string>();
 
