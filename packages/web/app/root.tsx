@@ -149,8 +149,8 @@ function Footer(): React.ReactNode {
           <h2 className={styles.footerSiteName}>
             <img
               src="/icon.svg"
-              width="32px"
-              height="32px"
+              width={32}
+              height={32}
               aria-labelledby="footer-title"
             />
             <span id="footer-title">Okazu Diary</span>
