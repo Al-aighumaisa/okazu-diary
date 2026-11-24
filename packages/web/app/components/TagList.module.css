@@ -1,0 +1,20 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tags > li {
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+.tags > li {
+  display: inline-block;
+  padding-block: 1px;
+  padding-inline: 4px;
+}
+
+.tags > li > ::before {
+  content: '#';
+}

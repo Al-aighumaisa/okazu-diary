@@ -1,0 +1,53 @@
+.material figure {
+  display: flex;
+  gap: 8px;
+}
+
+.material figcaption {
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.material figure > figcaption > cite {
+  font-weight: bold;
+}
+
+.authorName:hover {
+  text-decoration: underline;
+}
+
+.authorAvatar {
+  max-width: 1.5em;
+  max-height: 1.5em;
+}
+
+.material figure > figcaption > cite {
+  font-weight: bold;
+}
+
+.thumb {
+  --max-width: calc(100vw / 3);
+  max-width: var(--max-width);
+  --max-height: 50vh;
+  max-height: var(--max-height);
+  object-fit: contain;
+}
+
+:global(.react-loading-skeleton).thumb {
+  height: min(calc(var(--max-width) * 16 / 9), var(--max-height));
+  width: min(calc(var(--max-height) * 9 / 16), var(--max-width));
+}
+
+.subjectList .thumb {
+  --max-height: 25vh;
+}
+
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.errorContainer > button {
+  inline-size: fit-content;
+}
