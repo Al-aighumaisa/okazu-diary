@@ -80,7 +80,10 @@ const config = defineConfig([
     },
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        projectService: {
+          // https://typescript-eslint.io/packages/parser#experimental-tsgo-backend
+          EXPERIMENTAL_backend: 'tsgo',
+        },
       },
     },
   },

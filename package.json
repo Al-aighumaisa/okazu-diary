@@ -7,7 +7,7 @@
       "packages/*"
     ]
   },
-  "packageManager": "pnpm@10.23.0+sha512.21c4e5698002ade97e4efe8b8b4a89a8de3c85a37919f957e7a0f30f38fbc5bbdd05980ffe29179b2fb6e6e691242e098d945d1601772cad0fef5fb6411e2a4b",
+  "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
   "scripts": {
     "lint:fix": "pnpm lint --fix",
     "lint": "eslint . --ext .ts,.js,.mts,.mjs,.tsx,.jsx",
@@ -24,11 +24,11 @@
   },
   "devDependencies": {
     "@eslint/js": "^10",
-    "@atproto/lex": "^0.3",
-    "@swc/jest": "^0.2.39",
+    "@atproto/lex": "^0.7",
     "@tanstack/eslint-plugin-query": "^5.100",
     "@types/jest": "^30",
     "@types/node": "^24",
+    "@typescript/native": "npm:typescript@7.1.0-beta",
     "eslint": "^10",
     "eslint-config-prettier": "^10",
     "eslint-plugin-react-hooks": "^7",
@@ -37,7 +37,7 @@
     "jest": "^30.2.0",
     "prettier": "^3.7.0",
     "prettier-config-standard": "^7.0.0",
-    "typescript": "^7",
-    "typescript-eslint": "^8.64.0"
+    "typescript": "npm:@typescript/typescript6",
+    "typescript-eslint": "^8.73"
   }
 }
