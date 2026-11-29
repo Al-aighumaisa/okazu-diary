@@ -1,0 +1,29 @@
+.signIn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.signIn > label {
+  display: flex;
+  gap: 4px;
+}
+
+.signIn > label > span {
+  max-inline-size: 6em;
+}
+
+.signIn input[type='text'] {
+  flex: 1;
+  min-inline-size: min(16em, calc(80vi - 8em));
+  max-block-size: 2em;
+}
+
+.signIn input[readonly] {
+  cursor: not-allowed;
+}
+
+.signIn > p {
+  inline-size: min-content;
+  max-inline-size: 100%;
+}

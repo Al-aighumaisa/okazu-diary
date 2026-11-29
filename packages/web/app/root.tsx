@@ -14,7 +14,8 @@ import {
 import { AuthenticatedClientProvider } from '~/contexts/AuthenticatedClientProvider';
 import { useOAuthContext } from '~/contexts/OAuthContext';
 import AgeGate from '~/components/AgeGate';
-import SignInDialog from '~/components/SignInDialog';
+import ModalDialog from '~/components/ModalDialog';
+import SignInForm from '~/components/SignInForm';
 import GitIcon from '~/icon/Git-Icon-Black.svg?react';
 import type { Route } from './+types/root';
 import './app.css';
@@ -206,12 +207,9 @@ function Footer(): React.ReactNode {
           </ul>
         </div>
       </footer>
-      <SignInDialog
-        id="sign-in-dialog"
-        openState={openState}
-        isLoading={isLoading}
-        signIn={signIn}
-      />
+      <ModalDialog id="sign-in-dialog" openState={openState}>
+        <SignInForm isLoading={isLoading} signIn={signIn} />
+      </ModalDialog>
     </>
   );
 }

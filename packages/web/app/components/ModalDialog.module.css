@@ -1,0 +1,32 @@
+.modal {
+  margin: auto;
+  padding: 1em;
+  inline-size: 24em;
+  max-width: 80vw;
+  max-height: 80vh;
+  overflow-block: scroll;
+  flex-direction: column;
+  gap: 12px;
+  overscroll-behavior: contain;
+}
+
+.modal[open] {
+  display: flex;
+}
+
+.modal::backdrop {
+  backdrop-filter: brightness(0.5);
+}
+
+.modal > header {
+  text-align: center;
+}
+
+.modal > header > button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2em;
+  height: 2em;
+  cursor: pointer;
+}

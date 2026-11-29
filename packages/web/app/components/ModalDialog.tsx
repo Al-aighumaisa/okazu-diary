@@ -1,24 +1,18 @@
-import { type default as React, useEffect, useRef, useState } from 'react';
+import { type default as React, useEffect, useRef } from 'react';
 
-import { primary_did } from '~/config';
-import type { SignInFunction } from '~/contexts/OAuthContext';
-import styles from './SignInDialog.module.css';
+import styles from './ModalDialog.module.css';
 
 export interface SignInDialogProps {
   id: string;
   openState: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
-  isLoading: boolean;
-  signIn: SignInFunction;
 }
 
-export default function SignInDialog({
+export default function ModalDialog({
   id,
   openState,
-  isLoading,
-  signIn,
-}: SignInDialogProps): React.ReactNode {
+  children,
+}: React.PropsWithChildren<SignInDialogProps>): React.ReactNode {
   const [open, setOpen] = openState;
-  const [error, setError] = useState<unknown>();
 
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -50,7 +44,7 @@ export default function SignInDialog({
   return (
     <dialog
       id={id}
-      className={styles.signIn}
+      className={styles.modal}
       aria-modal="true"
       aria-labelledby="sign-in-dialog-heading"
       ref={dialogRef}
@@ -68,32 +62,7 @@ export default function SignInDialog({
           ×
         </button>
       </header>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          signIn(
-            (e.target.elements.namedItem('identifier')! as HTMLInputElement)
-              .value,
-          ).catch(setError);
-        }}
-      >
-        <label>
-          <span>AT identifier</span>
-          <input
-            type="text"
-            name="identifier"
-            required
-            readOnly={primary_did !== undefined}
-            defaultValue={primary_did}
-            autoComplete="username"
-          />
-        </label>
-        <input type="submit" value="Continue" disabled={isLoading} />
-      </form>
-      {!error || (
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string
-        <p className="error">{String(error)}</p>
-      )}
+      {children}
     </dialog>
   );
 }
