@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
 import console from 'node:console';
+import fsPromises from 'node:fs/promises';
+import path from 'node:path';
 import process from 'node:process';
 
 import { TID } from '@atproto/common-web';
@@ -259,72 +261,137 @@ async function main() {
 
 /** @returns {Promise<{ network: TestNetworkNoAppView, did: string, accessJwt: string }>} */
 async function setupNetwork() {
+  // Prepare PLC ops for DIDs:
+  const keypair = await Secp256k1Keypair.import(
+    // https://github.com/bluesky-social/atproto/blob/a487ab8afe8f18d00662e666049be8d28de2b57e/packages/crypto/tests/did.test.ts#L52-L55
+    '9085d2bef69286a6cbb51623c8fa258629945cd55ca705cc4e66700396894e0c',
+  );
+  const [userProfile, lexiconAuthorityProfile] = await Promise.all(
+    ['bob.test', 'lex-authority.test'].map(async (handle) => {
+      const plcGenesis = await plc.signOperation(
+        {
+          type: 'plc_operation',
+          verificationMethods: { atproto: keypair.did() },
+          rotationKeys: [keypair.did()],
+          alsoKnownAs: [`at://${handle}`],
+          services: {},
+          prev: null,
+        },
+        keypair,
+      );
+      /** @type {import('@atproto/syntax').DidString} */
+      const did = await plc.didForCreateOp(plcGenesis);
+      return { did, plcGenesis, email: `me@${handle}`, handle };
+    }),
+  );
+
   const network = await TestNetworkNoAppView.create({
     pds: {
       port: 2583,
       hostname: 'localhost',
       enableDidDocWithSession: true,
+      lexiconDidAuthority: lexiconAuthorityProfile.did,
     },
     plc: { port: 2587 },
   });
   const plcClient = new plc.Client(network.plc.url);
   const agent = network.pds.getAgent();
 
-  const keypair = await Secp256k1Keypair.import(
-    // https://github.com/bluesky-social/atproto/blob/a487ab8afe8f18d00662e666049be8d28de2b57e/packages/crypto/tests/did.test.ts#L52-L55
-    '9085d2bef69286a6cbb51623c8fa258629945cd55ca705cc4e66700396894e0c',
+  await Promise.all(
+    [userProfile, lexiconAuthorityProfile].map(({ did, plcGenesis }) =>
+      plcClient.sendOperation(did, plcGenesis),
+    ),
   );
-  const genesis = await plc.signOperation(
+
+  // Register PDS accounts for the DIDs:
+  const [userAuth, lexiconAuthorityAuth] = await Promise.all(
+    [userProfile, lexiconAuthorityProfile].map(async (profile) => {
+      const params = await createServiceAuthHeaders({
+        iss: profile.did,
+        aud: (await agent.com.atproto.server.describeServer()).data.did,
+        lxm: 'com.atproto.server.createAccount',
+        keypair,
+      });
+      const {
+        data: { accessJwt },
+      } = await agent.com.atproto.server.createAccount(
+        {
+          email: profile.email,
+          handle: profile.handle,
+          did: profile.did,
+          password: 'password',
+        },
+        params,
+      );
+
+      const { data } =
+        await agent.com.atproto.identity.getRecommendedDidCredentials(
+          {},
+          { headers: { authorization: `Bearer ${accessJwt}` } },
+        );
+
+      await plcClient.updateData(profile.did, keypair, (prev) => ({
+        ...prev,
+        .../** @type {plc.UnsignedOperation} */ (data),
+        rotationKeys: [
+          ...new Set([
+            ...profile.plcGenesis.rotationKeys,
+            ...(data.rotationKeys ?? []),
+          ]),
+        ],
+      }));
+
+      await agent.com.atproto.server.activateAccount(undefined, {
+        headers: { authorization: `Bearer ${accessJwt}` },
+      });
+
+      return {
+        profile,
+        accessJwt,
+      };
+    }),
+  );
+
+  // Set up Lexicons for permission sets:
+  const lexiconSchemata = (
+    await Promise.all(
+      (
+        await fsPromises.readdir(
+          path.join('..', '..', 'lexicons', 'org', 'okazu-diary'),
+          { withFileTypes: true },
+        )
+      ).map(async (dirEntry) => {
+        if (!(dirEntry.isFile() && /^auth[A-Z]/.test(dirEntry.name))) {
+          return;
+        }
+        /** @type {Omit<comAtproto.lexicon.schema.Main, '$type'> & { id: import('@atproto/syntax').NsidString }} */
+        const lexicon = JSON.parse(
+          await fsPromises.readFile(
+            path.join(dirEntry.parentPath, dirEntry.name),
+            'utf8',
+          ),
+        );
+        return lexicon;
+      }),
+    )
+  ).filter(
+    /** @returns {x is NonNullable<typeof x>} */
+    (x) => !!x,
+  );
+  await network.pds.getClient().applyWrites(
+    (op) =>
+      lexiconSchemata.map((schema) =>
+        op.create(comAtproto.lexicon.schema.main, schema, {
+          rkey: schema.id,
+        }),
+      ),
     {
-      type: 'plc_operation',
-      verificationMethods: { atproto: keypair.did() },
-      rotationKeys: [keypair.did()],
-      alsoKnownAs: [],
-      services: {},
-      prev: null,
+      headers: { authorization: `Bearer ${lexiconAuthorityAuth.accessJwt}` },
+      repo: lexiconAuthorityAuth.profile.did,
     },
-    keypair,
-  );
-  const did = await plc.didForCreateOp(genesis);
-
-  await plcClient.sendOperation(did, genesis);
-
-  const params = await createServiceAuthHeaders({
-    iss: did,
-    aud: (await agent.com.atproto.server.describeServer()).data.did,
-    lxm: 'com.atproto.server.createAccount',
-    keypair,
-  });
-  const {
-    data: { accessJwt },
-  } = await agent.com.atproto.server.createAccount(
-    {
-      email: 'bob@bob.test',
-      handle: 'bob.test',
-      did,
-    },
-    params,
   );
 
-  const { data } =
-    await agent.com.atproto.identity.getRecommendedDidCredentials(
-      {},
-      { headers: { authorization: `Bearer ${accessJwt}` } },
-    );
-
-  await plcClient.updateData(did, keypair, (prev) => ({
-    ...prev,
-    .../** @type {plc.UnsignedOperation} */ (data),
-    rotationKeys: [
-      ...new Set([...genesis.rotationKeys, ...(data.rotationKeys ?? [])]),
-    ],
-  }));
-
-  await agent.com.atproto.server.activateAccount(undefined, {
-    headers: { authorization: `Bearer ${accessJwt}` },
-  });
-
-  return { network, did, accessJwt };
+  return { network, did: userAuth.profile.did, accessJwt: userAuth.accessJwt };
 }
 
 await main();

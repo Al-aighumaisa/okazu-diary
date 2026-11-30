@@ -8,11 +8,7 @@ if (!base) {
 
 const base_parsed = new URL(base);
 
-const metadata = {
-  client_id:
-    base_parsed.protocol === 'http:'
-      ? `http://localhost?redirect_uri=${encodeURIComponent(base_parsed.href)}`
-      : new URL('oauth-client-metadata.json', base).href,
+const baseMetadata = {
   client_name: 'Okazu-Diary.org',
   client_uri: base_parsed,
   logo_uri: new URL('icon.svg', base),
@@ -26,6 +22,21 @@ const metadata = {
   redirect_uris: [base_parsed],
   token_endpoint_auth_method: 'none',
   dpop_bound_access_tokens: true,
+};
+
+const metadata = {
+  client_id:
+    base_parsed.protocol === 'http:'
+      ? // https://atproto.com/specs/oauth#localhost-client-development
+        `http://localhost?${new URLSearchParams([
+          ...baseMetadata.redirect_uris.map(
+            /** @returns {[string, string]} */
+            (uri) => ['redirect_uri', uri.href],
+          ),
+          ['scope', baseMetadata.scope],
+        ]).toString()}`
+      : new URL('oauth-client-metadata.json', base).href,
+  ...baseMetadata,
 };
 
 await fsPromises.mkdir('public', { recursive: true });

@@ -3,4 +3,5 @@
  */
 
 export * as label from "./atproto/label.js";
+export * as lexicon from "./atproto/lexicon.js";
 export * as repo from "./atproto/repo.js";
