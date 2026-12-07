@@ -1,11 +1,9 @@
 import {
   Client,
-  type RecordSchema,
   type GetOutput,
-  type Main,
   type XrpcRequestParams,
 } from '@atproto/lex-client';
-import { getMain } from '@atproto/lex-schema';
+import { getMain, type Main, type RecordSchema } from '@atproto/lex-schema';
 import {
   AtUri,
   type AtIdentifierString,
@@ -75,7 +73,7 @@ export function useRecordQuery<const T extends RecordSchema>(
         error = e;
       }
     }
-    opts = rkey as typeof rkey & object;
+    opts = rkeyOrOpts;
   }
   const cid = opts?.cid;
 

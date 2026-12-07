@@ -26,12 +26,12 @@ if ('indexedDB' in globalThis && !import.meta.env.SSR) {
 
 interface OAuthEventTarget {
   addEventListener(
-    type: 'deleted',
+    type: 'sessiondeleted',
     listener: (event: DeletedEvent) => void,
     options?: boolean | AddEventListenerOptions,
   ): void;
   addEventListener(
-    type: 'updated',
+    type: 'sessionupdated',
     listener: (event: UpdatedEvent) => void,
     options?: boolean | AddEventListenerOptions,
   ): void;
@@ -52,16 +52,16 @@ if (oauthClientBrowser) {
       identityResolver,
       plcDirectoryUrl: config.plc,
       clientMetadata,
-      onDelete(sub, cause) {
+      onSessionDeleted(sub, cause) {
         events.dispatchEvent(
-          new CustomEvent('deleted', {
+          new CustomEvent('sessiondeleted', {
             detail: { sub, cause },
           }) satisfies DeletedEvent,
         );
       },
-      onUpdate(sub, session) {
+      onSessionUpdated(sub, session) {
         events.dispatchEvent(
-          new CustomEvent('updated', {
+          new CustomEvent('sessionupdated', {
             detail: { sub, session },
           }) satisfies UpdatedEvent,
         );

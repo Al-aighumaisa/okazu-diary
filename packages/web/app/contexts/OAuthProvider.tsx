@@ -45,7 +45,7 @@ export function OAuthProvider({
 
     if (session) {
       oauth.events.addEventListener(
-        'deleted',
+        'sessiondeleted',
         (e) => {
           if (e.detail.sub === session.sub) {
             setSession(undefined);
@@ -56,7 +56,7 @@ export function OAuthProvider({
       );
     } else {
       oauth.events.addEventListener(
-        'updated',
+        'sessionupdated',
         (e) => {
           void oauth.client!.restore(e.detail.sub, false).then((session) => {
             if (!signal.aborted) {

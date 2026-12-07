@@ -51,24 +51,27 @@ async function main() {
         },
         ...Array(100)
           .fill(null)
-          .map((_, i) => ({
-            $type: /** @type {const} */ ('com.atproto.repo.applyWrites#create'),
-            collection: orgOkazuDiary.feed.entry.$type,
-            rkey: nextTID(),
-            /** @type {orgOkazuDiary.feed.entry.Main} */
-            value: {
-              $type: orgOkazuDiary.feed.entry.$type,
-              datetime: new Date(mockTime).toISOString(),
-              note: `Placeholder to trigger pagination (${i})`,
-              /** @type {comAtproto.label.defs.SelfLabels} */
-              labels: {
-                $type: 'com.atproto.label.defs#selfLabels',
-                values: [{ val: 'sexual' }],
+          .map(
+            /** @returns {comAtproto.repo.applyWrites.Create} */
+            (_, i) => ({
+              $type: 'com.atproto.repo.applyWrites#create',
+              collection: orgOkazuDiary.feed.entry.$type,
+              rkey: nextTID(),
+              /** @type {orgOkazuDiary.feed.entry.Main} */
+              value: {
+                $type: orgOkazuDiary.feed.entry.$type,
+                datetime: new Date(mockTime).toISOString(),
+                note: `Placeholder to trigger pagination (${i})`,
+                /** @type {comAtproto.label.defs.SelfLabels} */
+                labels: {
+                  $type: 'com.atproto.label.defs#selfLabels',
+                  values: [{ val: 'sexual' }],
+                },
+                hadHiatus: false,
+                visibility: 'public',
               },
-              hadHiatus: false,
-              visibility: 'public',
-            },
-          })),
+            }),
+          ),
         {
           $type: 'com.atproto.repo.applyWrites#create',
           collection: orgOkazuDiary.feed.entry.$type,
@@ -114,7 +117,8 @@ async function main() {
           };
           const materialCid = await cidForRecord(material);
           const rkey = nextTID();
-          return /** @type {comAtproto.repo.applyWrites.Create[]} */ ([
+          /** @satisfies {comAtproto.repo.applyWrites.Create[]} */
+          return [
             {
               $type: 'com.atproto.repo.applyWrites#create',
               collection: material.$type,
@@ -122,9 +126,7 @@ async function main() {
               value: material,
             },
             {
-              $type: /** @type {const} */ (
-                'com.atproto.repo.applyWrites#create'
-              ),
+              $type: 'com.atproto.repo.applyWrites#create',
               collection: 'org.okazu-diary.feed.entry',
               rkey,
               /** @type {orgOkazuDiary.feed.entry.Main} */
@@ -160,7 +162,7 @@ async function main() {
                 visibility: 'public',
               },
             },
-          ]);
+          ];
         })()),
         ...(await (async () => {
           /** @satisfies {orgOkazuDiary.material.external.Main} */
@@ -184,7 +186,8 @@ async function main() {
           };
           const materialCid = await cidForRecord(material);
           const rkey = nextTID();
-          return /** @type {comAtproto.repo.applyWrites.Create[]} */ ([
+          /** @satisfies {comAtproto.repo.applyWrites.Create[]} */
+          return [
             {
               $type: 'com.atproto.repo.applyWrites#create',
               collection: material.$type,
@@ -216,7 +219,7 @@ async function main() {
                 visibility: 'public',
               },
             },
-          ]);
+          ];
         })()),
       ],
     },
@@ -259,7 +262,7 @@ async function main() {
   await network.close();
 }
 
-/** @returns {Promise<{ network: TestNetworkNoAppView, did: string, accessJwt: string }>} */
+/** @returns {Promise<{ network: TestNetworkNoAppView, did: import('@atproto/syntax').DidString, accessJwt: string }>} */
 async function setupNetwork() {
   // Prepare PLC ops for DIDs:
   const keypair = await Secp256k1Keypair.import(
@@ -279,8 +282,9 @@ async function setupNetwork() {
         },
         keypair,
       );
-      /** @type {import('@atproto/syntax').DidString} */
-      const did = await plc.didForCreateOp(plcGenesis);
+      const did = /** @type {import('@atproto/syntax').DidString} */ (
+        await plc.didForCreateOp(plcGenesis)
+      );
       return { did, plcGenesis, email: `me@${handle}`, handle };
     }),
   );
