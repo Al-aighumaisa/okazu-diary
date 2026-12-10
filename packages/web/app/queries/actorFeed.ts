@@ -11,11 +11,11 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 
-import { useDidQuery } from './did';
+import { didQueryOptions } from './did';
 
-export type UseActorFeedQueryResult = UseQueryResult<UseActorFeedQueryValue>;
+export type UseActorFeedQueryResult = UseQueryResult<ActorFeedQueryValue>;
 
-export interface UseActorFeedQueryValue {
+export interface ActorFeedQueryValue {
   items: {
     uri: string;
     cid: string;
@@ -24,58 +24,72 @@ export interface UseActorFeedQueryValue {
   next: string | undefined;
 }
 
+export interface ActorFeedQueryOptions {
+  cursor?: string | null | undefined;
+  reverse?: boolean | undefined;
+}
+
 export function useActorFeedQuery(
   did: AtIdentifierString | undefined,
-  cursor: string | null | undefined,
-  reverse: boolean | undefined,
+  opts?: ActorFeedQueryOptions,
 ): UseActorFeedQueryResult {
-  const didQuery = useDidQuery(did);
+  return useQuery(actorFeedQueryOptions(did, opts));
+}
 
-  return useQuery(
-    queryOptions({
-      enabled: !!didQuery.data,
-      queryKey: [
-        'org.okazu-diary.feed.entry',
-        did,
-        didQuery.data?.pds,
-        cursor,
-        reverse,
-      ] as const,
-      placeholderData: keepPreviousData,
-      async queryFn({ queryKey: [_key, did_, pds_, cursor, reverse], signal }) {
-        const did = did_!;
-        const pds = pds_!;
+// The return type of `queryOptions` is hard to name.
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+export function actorFeedQueryOptions(
+  did: AtIdentifierString | undefined,
+  opts?: ActorFeedQueryOptions,
+) {
+  let { cursor, reverse } = opts ?? {};
+  // Normalize the query key.
+  cursor ??= '';
+  reverse ??= false;
 
-        const client = new Client({ service: pds });
+  return queryOptions({
+    enabled: !!did,
+    queryKey: ['org.okazu-diary.feed.entry', did, cursor, reverse] as const,
+    placeholderData: keepPreviousData,
+    async queryFn({
+      client: queryClient,
+      queryKey: [_key, did_, cursor, reverse],
+      signal,
+    }) {
+      const did = did_!;
 
-        const params: ListOptions = {
-          repo: did,
-          signal,
-        };
-        if (cursor) {
-          params.cursor = cursor;
+      const pds = (await queryClient.query(didQueryOptions(did))).pds;
+
+      const client = new Client({ service: pds });
+
+      const params: ListOptions = {
+        repo: did,
+        signal,
+      };
+      if (cursor) {
+        params.cursor = cursor;
+      }
+      if (reverse) {
+        params.reverse = reverse;
+      }
+      const res = await client.list(orgOkazuDiary.feed.entry, params);
+
+      const items = res.records.map((r) => {
+        const result = orgOkazuDiary.feed.entry.main.safeValidate(r.value);
+        if (!result.success) {
+          throw result.error;
         }
-        if (reverse) {
-          params.reverse = reverse;
-        }
-        const res = await client.list(orgOkazuDiary.feed.entry, params);
+        return { uri: r.uri, cid: r.cid, value: result.value };
+      });
+      if (reverse) {
+        items.reverse();
+      }
 
-        const items = res.records.map((r) => {
-          const result = orgOkazuDiary.feed.entry.main.safeValidate(r.value);
-          if (!result.success) {
-            throw result.error;
-          }
-          return { uri: r.uri, cid: r.cid, value: result.value };
-        });
-        if (reverse) {
-          items.reverse();
-        }
-
-        return {
-          items,
-          next: res.cursor,
-        };
-      },
-    }),
-  );
+      return {
+        items,
+        next: res.cursor,
+      };
+    },
+    staleTime: 1000 * 60,
+  });
 }

@@ -2,6 +2,8 @@ import { getPds, type DidDocument } from '@atproto/identity';
 import {
   queryOptions,
   useQuery,
+  type DefaultError,
+  type UseQueryOptions,
   type UseQueryResult,
 } from '@tanstack/react-query';
 
@@ -15,6 +17,12 @@ export interface QueryValue {
 export function useDidQuery(
   did: string | null | undefined,
 ): UseQueryResult<QueryValue> {
+  return useQuery(didQueryOptions(did));
+}
+
+export function didQueryOptions(
+  did: string | null | undefined,
+): UseQueryOptions<QueryValue, DefaultError, QueryValue, readonly [string]> {
   // Speculatively use a prefetched DID doc if available.
   let initialData: QueryValue | undefined;
   if (did) {
@@ -29,10 +37,8 @@ export function useDidQuery(
 
   const queryOpts = queryOptions({
     enabled: !!did,
-    queryKey: [did],
-    async queryFn({ queryKey: [did_] }) {
-      const did = did_!;
-
+    queryKey: [did || 'did:'] as const,
+    async queryFn({ queryKey: [did] }) {
       const doc = await didResolver.resolve(did);
       if (!doc) {
         throw new Error(`Unable to resolve ${did}`);
@@ -52,5 +58,5 @@ export function useDidQuery(
     queryOpts.initialData = initialData;
   }
 
-  return useQuery(queryOpts);
+  return queryOpts;
 }

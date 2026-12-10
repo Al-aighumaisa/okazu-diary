@@ -1,0 +1,42 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px;
+}
+
+.form label {
+  display: flex;
+  gap: 4px;
+}
+
+.form label > :is(input:not([type='checkbox']), textarea, select) {
+  flex-grow: 1;
+}
+
+.datetime {
+  inline-size: fit-content;
+}
+
+.tagLabel > span {
+  position: absolute;
+  margin-inline-start: 0.5em;
+  color: #777;
+  user-select: none;
+}
+
+.tagLabel > input {
+  padding-inline-start: 1.5em;
+}
+
+.form fieldset,
+.form legend {
+  border: revert;
+  padding: revert;
+}
+
+.form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

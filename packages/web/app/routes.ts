@@ -13,4 +13,6 @@ export default [
     index('routes/profile/home.tsx'),
     route('entry', 'routes/profile/entry.tsx'),
   ]),
+  route('entry/new', 'routes/entry/new.tsx'),
+  route('signin', 'routes/signin.tsx'),
 ] satisfies RouteConfig;

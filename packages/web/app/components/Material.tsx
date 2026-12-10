@@ -1,4 +1,5 @@
-import { type comAtproto, orgOkazuDiary } from '@okazu-diary/api';
+import type { AtUriString } from '@atproto/lex-schema';
+import { comAtproto, orgOkazuDiary } from '@okazu-diary/api';
 import { type default as React, useId, useContext } from 'react';
 import Skeleton from 'react-loading-skeleton';
 
@@ -10,13 +11,14 @@ import {
   useDeferredQueryError,
   type UseDeferredQueryErrorResult,
 } from '~/lib/useDeferredQueryError';
-import { useRecordQuery, type UseRecordQueryValue } from '~/queries/record';
+import { useRecordQuery, type RecordQueryValue } from '~/queries/record';
 import styles from './Material.module.css';
 import { TagList } from './TagList';
 
 export interface MaterialProps {
   actor: string;
-  record: comAtproto.repo.strongRef.Main;
+  record: Omit<comAtproto.repo.strongRef.Main, 'cid'> &
+    Partial<Pick<comAtproto.repo.strongRef.Main, 'cid'>>;
 }
 
 export default function Material(
@@ -25,26 +27,26 @@ export default function Material(
   if ('actor' in props) {
     const { actor, record: ref } = props;
     const cid = ref.uri.startsWith(`at://${actor}/`) ? undefined : ref.cid;
-    return <HydratedMaterial record={ref} cid={cid} />;
+    return <HydratedMaterial uri={ref.uri} cid={cid} />;
   } else {
     return <MaterialView />;
   }
 }
 
 type MaterialQuery = UseDeferredQueryErrorResult<
-  UseRecordQueryValue<typeof orgOkazuDiary.material.external.main>
+  RecordQueryValue<typeof orgOkazuDiary.material.external.main>
 >;
 
 function HydratedMaterial({
-  record: ref,
+  uri,
   cid,
 }: {
-  record: comAtproto.repo.strongRef.Main;
+  uri: AtUriString;
   cid: string | undefined;
 }): React.ReactNode {
   return MaterialView({
     materialQuery: useDeferredQueryError(
-      useRecordQuery(orgOkazuDiary.material.external, ref.uri, { cid }),
+      useRecordQuery(orgOkazuDiary.material.external, uri, { cid }),
     ),
   });
 }

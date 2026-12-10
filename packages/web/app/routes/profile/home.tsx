@@ -28,7 +28,7 @@ export default function ProfileHome(): React.ReactNode {
   const profileQuery = useDeferredQueryError(profileCtx.query);
   const handle = profileCtx.handleQuery?.data;
   const feedQuery = useDeferredQueryError(
-    useActorFeedQuery(did, cursor, reverse),
+    useActorFeedQuery(did, { cursor, reverse }),
   );
 
   const { session } = useOAuthContext();

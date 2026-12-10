@@ -1,9 +1,16 @@
 import {
   Client,
+  type CreateOptions,
+  type CreateOutput,
   type GetOutput,
   type XrpcRequestParams,
 } from '@atproto/lex-client';
-import { getMain, type Main, type RecordSchema } from '@atproto/lex-schema';
+import {
+  getMain,
+  type Infer,
+  type Main,
+  type RecordSchema,
+} from '@atproto/lex-schema';
 import {
   AtUri,
   type AtIdentifierString,
@@ -12,39 +19,73 @@ import {
 import { comAtproto } from '@okazu-diary/api';
 import {
   queryOptions,
+  useMutation,
   useQuery,
+  type DefaultError,
+  type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query';
 
-import { useDidQuery } from './did';
+import type { AuthenticatedClient } from '~/contexts/AuthenticationContext';
+import { didQueryOptions } from './did';
+import { actorFeedQueryOptions } from './actorFeed';
 
 export type UseRecordQueryResult<T extends RecordSchema> = UseQueryResult<
-  UseRecordQueryValue<T>
+  RecordQueryValue<T>
 >;
 
-export type UseRecordQueryValue<T extends RecordSchema> = GetOutput<T>;
+export type RecordQueryValue<T extends RecordSchema> = GetOutput<T>;
 
-export interface UseRecordOptions {
+export interface RecordQueryOptions {
   cid?: string | undefined;
 }
 
 export function useRecordQuery<const T extends RecordSchema>(
   ns: Main<T>,
   uri: AtUriString | null | undefined,
-  opts?: UseRecordOptions,
+  opts?: RecordQueryOptions,
 ): UseRecordQueryResult<T>;
 export function useRecordQuery<const T extends RecordSchema>(
   ns: Main<T>,
   repo: AtIdentifierString | null | undefined,
   rkey: string | null,
-  opts?: UseRecordOptions,
+  opts?: RecordQueryOptions,
 ): UseRecordQueryResult<T>;
 export function useRecordQuery<const T extends RecordSchema>(
   ns: Main<T>,
   repoOrUri: AtUriString | AtIdentifierString | null | undefined,
-  rkeyOrOpts?: string | null | UseRecordOptions,
-  opts?: UseRecordOptions,
+  rkeyOrOpts?: string | null | RecordQueryOptions,
+  opts?: RecordQueryOptions,
 ): UseRecordQueryResult<T> {
+  return useQuery(recordQueryOptionsImpl(ns, repoOrUri, rkeyOrOpts, opts));
+}
+
+export function recordQueryOptions<const T extends RecordSchema>(
+  ns: Main<T>,
+  uri: AtUriString | null | undefined,
+  opts?: RecordQueryOptions,
+): ReturnType<typeof recordQueryOptionsImpl>;
+export function recordQueryOptions<const T extends RecordSchema>(
+  ns: Main<T>,
+  repo: AtIdentifierString | null | undefined,
+  rkey: string | null,
+  opts?: RecordQueryOptions,
+): ReturnType<typeof recordQueryOptionsImpl>;
+export function recordQueryOptions<const T extends RecordSchema>(
+  ns: Main<T>,
+  repoOrUri: AtUriString | AtIdentifierString | null | undefined,
+  rkeyOrOpts?: string | null | RecordQueryOptions,
+  opts?: RecordQueryOptions,
+): ReturnType<typeof recordQueryOptionsImpl> {
+  return recordQueryOptionsImpl(ns, repoOrUri, rkeyOrOpts, opts);
+}
+
+function recordQueryOptionsImpl<const T extends RecordSchema>(
+  ns: Main<T>,
+  repoOrUri: AtUriString | AtIdentifierString | null | undefined,
+  rkeyOrOpts?: string | null | RecordQueryOptions,
+  opts?: RecordQueryOptions,
+) {
   const schema = getMain(ns);
 
   let repo: AtIdentifierString | null | undefined,
@@ -77,45 +118,96 @@ export function useRecordQuery<const T extends RecordSchema>(
   }
   const cid = opts?.cid;
 
-  const didQuery = useDidQuery(repo);
+  // `uriStr` corresponds to `[repo, collection, rkey, error]`.
+  // eslint-disable-next-line @tanstack/query/exhaustive-deps
+  return queryOptions({
+    enabled: !!(rkey || uriStr),
+    queryKey: [uriStr, cid] as const,
+    queryFn: async ({ client: queryClient, queryKey: [_uri, cid], signal }) => {
+      const pds = (await queryClient.query(didQueryOptions(repo))).pds;
 
-  return useQuery(
-    // `uriStr` corresponds to `[repo, collection, rkey, error]`.
-    // eslint-disable-next-line @tanstack/query/exhaustive-deps
-    queryOptions({
-      enabled: !!(didQuery.data && (rkey || uriStr)),
-      queryKey: [uriStr, cid, didQuery.data?.pds] as const,
-      queryFn: async ({ queryKey: [_uri, cid, pds_], signal }) => {
-        const pds = pds_!;
+      if (error !== undefined) {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error
+        throw error;
+      }
+      // `repo`, `collection` and `rkey` is initialized now as the only case where they are
+      // uninit is failure of `AtUri` ctor, in which case `error` is initialized (unless the ctor
+      // were so silly to throw `undefined`).
 
-        if (error !== undefined) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
-          throw error;
-        }
-        // `repo`, `collection` and `rkey` is initialized now as the only case where they are
-        // uninit is failure of `AtUri` ctor, in which case `error` is initialized (unless the ctor
-        // were so silly to throw `undefined`).
+      const client = new Client({ service: pds });
 
-        const client = new Client({ service: pds });
+      schema.keySchema.validate(rkey);
+      const params: XrpcRequestParams<typeof comAtproto.repo.getRecord.main> = {
+        repo: repo!,
+        collection: schema.$type,
+        rkey: rkey!,
+      };
+      if (cid) {
+        params.cid = cid;
+      }
 
-        schema.keySchema.validate(rkey);
-        const params: XrpcRequestParams<typeof comAtproto.repo.getRecord.main> =
-          {
-            repo: repo!,
-            collection: schema.$type,
-            rkey: rkey!,
-          };
-        if (cid) {
-          params.cid = cid;
-        }
+      const response = await client.xrpc(comAtproto.repo.getRecord, {
+        params,
+        signal,
+      });
+      const value = schema.validate(response.body.value);
+      return { ...response.body, value };
+    },
+    staleTime: 1000 * 60,
+  });
+}
 
-        const response = await client.xrpc(comAtproto.repo.getRecord, {
-          params,
-          signal,
-        });
-        const value = schema.validate(response.body.value);
-        return { ...response.body, value };
-      },
-    }),
-  );
+export type RecordMutationFunctionArgument<T extends RecordSchema> = {
+  value: Omit<Infer<T>, '$type'>;
+} & (object extends CreateOptions<T>
+  ? { opts?: CreateOptions<T> }
+  : { opts: CreateOptions<T> });
+
+export type UseRecordMutationResult<T extends RecordSchema> = UseMutationResult<
+  CreateOutput,
+  DefaultError,
+  RecordMutationFunctionArgument<T>
+>;
+
+export function useRecordMutation<const T extends RecordSchema>(
+  client: AuthenticatedClient,
+  ns: Main<T>,
+): UseRecordMutationResult<T> {
+  const schema = getMain(ns);
+
+  return useMutation({
+    mutationFn({ value, opts }) {
+      return opts
+        ? client.create(schema, value, opts)
+        : client.create(schema as any, value);
+    },
+    onSuccess(output, args, _result, { client: queryClient }) {
+      const rkey = new AtUri(output.uri).rkey;
+      const data = {
+        uri: output.uri,
+        cid: output.cid,
+        value: {
+          $type: schema.$type,
+          ...args.value,
+        },
+      } satisfies RecordQueryValue<T>;
+
+      queryClient.setQueryData(
+        recordQueryOptions(schema, client.did, rkey).queryKey,
+        data,
+      );
+      if (output.cid) {
+        queryClient.setQueryData(
+          recordQueryOptions(schema, client.did, rkey, { cid: output.cid })
+            .queryKey,
+          data,
+        );
+      }
+
+      // Not trying to update existing cache as it's unclear where to insert the new data, because:
+      // - The `datetime` of the new record is not necessarily the latest date, and
+      // - Some PDS implementations may list records in different ordering.
+      return queryClient.invalidateQueries(actorFeedQueryOptions(client.did));
+    },
+  });
 }

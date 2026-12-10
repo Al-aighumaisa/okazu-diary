@@ -11,8 +11,8 @@ import {
   ScrollRestoration,
 } from 'react-router';
 
-import { AuthenticatedClientProvider } from '~/contexts/AuthenticatedClientProvider';
 import { useOAuthContext } from '~/contexts/OAuthContext';
+import { OAuthProvider } from '~/contexts/OAuthProvider';
 import AgeGate from '~/components/AgeGate';
 import ModalDialog from '~/components/ModalDialog';
 import SignInForm from '~/components/SignInForm';
@@ -79,7 +79,7 @@ export function Layout({ children }: React.PropsWithChildren): React.ReactNode {
       <body>
         <AgeGate>
           <QueryClientProvider client={queryClient}>
-            <AuthenticatedClientProvider>
+            <OAuthProvider>
               <div className={styles.container}>
                 <div className={styles.content}>
                   <div className="no-noscript">{children}</div>
@@ -89,7 +89,7 @@ export function Layout({ children }: React.PropsWithChildren): React.ReactNode {
                 </div>
                 <Footer />
               </div>
-            </AuthenticatedClientProvider>
+            </OAuthProvider>
           </QueryClientProvider>
         </AgeGate>
         <ScrollRestoration />

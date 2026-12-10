@@ -1,0 +1,18 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.itemContent {
+  flex-grow: 1;
+}
+
+.moveButtons {
+  display: flex;
+  flex-direction: column;
+}
+
+.addRemoveButtons {
+  display: flex;
+}

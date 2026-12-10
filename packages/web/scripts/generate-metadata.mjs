@@ -14,10 +14,7 @@ const baseMetadata = {
   logo_uri: new URL('icon.svg', base),
   application_type: 'web',
   grant_types: ['authorization_code', 'refresh_token'],
-  scope: [
-    'atproto',
-    // 'include:org.okazu-diary.authFull',
-  ].join(' '),
+  scope: ['atproto', 'include:org.okazu-diary.authFull'].join(' '),
   response_types: ['code'],
   redirect_uris: [base_parsed],
   token_endpoint_auth_method: 'none',
