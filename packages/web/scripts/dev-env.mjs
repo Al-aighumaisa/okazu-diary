@@ -7,7 +7,7 @@ import process from 'node:process';
 import { TID } from '@atproto/common-web';
 import { Secp256k1Keypair } from '@atproto/crypto';
 import { TestNetworkNoAppView } from '@atproto/dev-env';
-import { cidForRecord } from '@atproto/repo';
+import { cidForLex } from '@atproto/lex-cbor';
 import { createServiceAuthHeaders } from '@atproto/xrpc-server';
 import * as plc from '@did-plc/lib';
 import { comAtproto, orgOkazuDiary } from '@okazu-diary/api';
@@ -115,7 +115,7 @@ async function main() {
             ],
             lang: 'en',
           };
-          const materialCid = await cidForRecord(material);
+          const materialCid = await cidForLex(material);
           const rkey = nextTID();
           /** @satisfies {comAtproto.repo.applyWrites.Create[]} */
           return [
@@ -184,7 +184,7 @@ async function main() {
               url: 'http://localhost:5173/favicon.ico',
             },
           };
-          const materialCid = await cidForRecord(material);
+          const materialCid = await cidForLex(material);
           const rkey = nextTID();
           /** @satisfies {comAtproto.repo.applyWrites.Create[]} */
           return [

@@ -422,9 +422,6 @@ importers:
       '@atproto/dev-env':
         specifier: ^0.7
         version: 0.7.22(@opentelemetry/api@1.10.0)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      '@atproto/repo':
-        specifier: ^0.11
-        version: 0.11.8
       '@atproto/xrpc-server':
         specifier: ^0.13
         version: 0.13.17(supports-color@8.1.1)
