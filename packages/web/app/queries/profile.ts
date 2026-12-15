@@ -7,9 +7,11 @@ import { appBsky, comAtproto, orgOkazuDiary } from '@okazu-diary/api';
 import {
   queryOptions,
   useQuery,
+  type DefaultError,
   type UseQueryResult,
 } from '@tanstack/react-query';
 
+import { retryXrpc } from '~/lib/query';
 import { useDidQuery } from './did';
 
 export type UseProfileQueryResult = UseQueryResult<UseProfileQueryValue | null>;
@@ -64,6 +66,7 @@ export function useProfileQuery(
 
         return res.value;
       },
+      retry: retryXrpc<DefaultError>,
     }),
   );
 

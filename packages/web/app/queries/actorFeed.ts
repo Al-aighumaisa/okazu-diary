@@ -8,9 +8,11 @@ import {
   keepPreviousData,
   queryOptions,
   useQuery,
+  type DefaultError,
   type UseQueryResult,
 } from '@tanstack/react-query';
 
+import { retryXrpc } from '~/lib/query';
 import { didQueryOptions } from './did';
 
 export type UseActorFeedQueryResult = UseQueryResult<ActorFeedQueryValue>;
@@ -90,6 +92,7 @@ export function actorFeedQueryOptions(
         next: res.cursor,
       };
     },
+    retry: retryXrpc<DefaultError>,
     staleTime: 1000 * 60,
   });
 }

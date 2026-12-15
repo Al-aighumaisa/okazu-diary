@@ -27,6 +27,7 @@ import {
 } from '@tanstack/react-query';
 
 import type { AuthenticatedClient } from '~/contexts/AuthenticationContext';
+import { retryXrpc } from '~/lib/query';
 import { didQueryOptions } from './did';
 import { actorFeedQueryOptions } from './actorFeed';
 
@@ -153,6 +154,7 @@ function recordQueryOptionsImpl<const T extends RecordSchema>(
       const value = schema.validate(response.body.value);
       return { ...response.body, value };
     },
+    retry: retryXrpc<DefaultError>,
     staleTime: 1000 * 60,
   });
 }
