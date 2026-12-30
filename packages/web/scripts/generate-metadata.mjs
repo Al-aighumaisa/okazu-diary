@@ -14,7 +14,20 @@ const baseMetadata = {
   logo_uri: new URL('icon.svg', base),
   application_type: 'web',
   grant_types: ['authorization_code', 'refresh_token'],
-  scope: ['atproto', 'include:org.okazu-diary.authFull'].join(' '),
+  scope: [
+    'atproto',
+    `repo?${[
+      'org.okazu-diary.actor.profile',
+      'org.okazu-diary.feed.entry',
+      'org.okazu-diary.feed.like',
+      'org.okazu-diary.material.collection',
+      'org.okazu-diary.material.collectionItem',
+      'org.okazu-diary.material.external',
+    ]
+      .map((collection) => `collection=${collection}`)
+      .join('&')}`,
+    // 'include:org.okazu-diary.authFull',
+  ].join(' '),
   response_types: ['code'],
   redirect_uris: [base_parsed],
   token_endpoint_auth_method: 'none',
